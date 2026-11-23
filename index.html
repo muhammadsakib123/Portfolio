@@ -1392,5 +1392,72 @@ els.forEach(e=>io.observe(e))})();
   if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (v.autoplay) v.play().catch(()=>{}); } else v.pause(); }), { threshold: .25 }).observe(v);
 })();
 </script>
+<!-- Pocket AI Pet Robot -->
+<div id="pocket-bot" aria-label="Pocket robot pet" title="Hi! I'm Bit 🤖">
+  <div class="pb-bubble">Beep boop! 👋</div>
+  <div class="pb-antenna"><span></span></div>
+  <div class="pb-body">
+    <div class="pb-screen">
+      <div class="pb-eye l"></div>
+      <div class="pb-eye r"></div>
+      <div class="pb-mouth"></div>
+    </div>
+  </div>
+  <div class="pb-shadow"></div>
+</div>
+
+<style>
+#pocket-bot{position:fixed;right:28px;bottom:28px;width:84px;height:104px;z-index:9999;cursor:pointer;user-select:none;animation:pb-float 3.2s ease-in-out infinite}
+#pocket-bot .pb-body{position:absolute;bottom:14px;left:0;width:84px;height:80px;border-radius:42px 42px 38px 38px;background:radial-gradient(circle at 30% 25%,#fff 0%,#e9e9e4 55%,#cfcfc8 100%);box-shadow:inset -6px -8px 14px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.15);transition:transform .25s}
+#pocket-bot .pb-screen{position:absolute;left:12px;top:16px;width:60px;height:42px;border-radius:20px;background:#111214;box-shadow:inset 0 2px 6px rgba(255,255,255,.08);overflow:hidden}
+#pocket-bot .pb-eye{position:absolute;top:11px;width:13px;height:16px;border-radius:7px;background:#5ff0ff;box-shadow:0 0 8px #5ff0ff;animation:pb-blink 4s infinite;transition:all .2s}
+#pocket-bot .pb-eye.l{left:13px}#pocket-bot .pb-eye.r{right:13px}
+#pocket-bot .pb-mouth{position:absolute;left:50%;bottom:7px;width:12px;height:5px;margin-left:-6px;border-bottom:2px solid #5ff0ff;border-radius:0 0 8px 8px;opacity:.8;transition:all .2s}
+#pocket-bot .pb-antenna{position:absolute;left:40px;top:0;width:4px;height:16px;background:#bdbdb6;border-radius:2px;transform-origin:bottom center}
+#pocket-bot .pb-antenna span{position:absolute;top:-6px;left:-3px;width:10px;height:10px;border-radius:50%;background:#ff6b4a;box-shadow:0 0 8px #ff6b4a;animation:pb-pulse 1.6s infinite}
+#pocket-bot .pb-shadow{position:absolute;bottom:0;left:14px;width:56px;height:8px;border-radius:50%;background:rgba(0,0,0,.15);filter:blur(2px);animation:pb-shadow 3.2s ease-in-out infinite}
+#pocket-bot .pb-bubble{position:absolute;right:74px;top:-8px;white-space:nowrap;background:#111214;color:#fff;font:600 12px/1 Figtree,system-ui,sans-serif;padding:8px 11px;border-radius:12px 12px 2px 12px;opacity:0;transform:translateY(6px) scale(.9);transition:all .25s;pointer-events:none}
+#pocket-bot:hover .pb-bubble,#pocket-bot.talk .pb-bubble{opacity:1;transform:none}
+#pocket-bot:hover .pb-body{transform:rotate(-6deg) scale(1.06)}
+#pocket-bot:hover .pb-antenna{animation:pb-wiggle .3s ease-in-out infinite}
+#pocket-bot:hover .pb-eye{height:8px;top:15px;border-radius:8px 8px 3px 3px;background:#ffd84a;box-shadow:0 0 10px #ffd84a}
+#pocket-bot:hover .pb-mouth{width:18px;height:9px;margin-left:-9px;border-color:#ffd84a}
+@keyframes pb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pb-shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.8);opacity:.6}}
+@keyframes pb-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes pb-pulse{50%{opacity:.4}}
+@keyframes pb-wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@media (max-width:600px){#pocket-bot{right:14px;bottom:14px;transform-origin:bottom right;scale:.8}}
+</style>
+
+<script>
+(function(){
+  var bot=document.getElementById('pocket-bot'),ctx,last=0;
+  var lines=['Beep boop! 👋','Hello human!','Bzzt... hire Sakib!','01001000 01101001','*happy robot noises*'];
+  function beep(){
+    var now=Date.now(); if(now-last<350) return; last=now;
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended') ctx.resume();
+      var t=ctx.currentTime,n=3+Math.floor(Math.random()*3);
+      for(var i=0;i<n;i++){
+        var o=ctx.createOscillator(),g=ctx.createGain(),s=t+i*0.09;
+        o.type=i%2?'square':'sawtooth';
+        var f=400+Math.random()*900;
+        o.frequency.setValueAtTime(f,s);
+        o.frequency.exponentialRampToValueAtTime(f*(Math.random()>.5?1.8:0.6),s+0.08);
+        g.gain.setValueAtTime(0.0001,s);
+        g.gain.exponentialRampToValueAtTime(0.08,s+0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001,s+0.085);
+        o.connect(g).connect(ctx.destination); o.start(s); o.stop(s+0.09);
+      }
+    }catch(e){}
+    bot.querySelector('.pb-bubble').textContent=lines[Math.floor(Math.random()*lines.length)];
+  }
+  bot.addEventListener('mouseenter',beep);
+  bot.addEventListener('click',function(){beep();bot.classList.add('talk');setTimeout(function(){bot.classList.remove('talk')},1500)});
+  bot.addEventListener('touchstart',beep,{passive:true});
+})();
+</script>
 </body>
 </html>
