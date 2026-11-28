@@ -1393,7 +1393,11 @@ els.forEach(e=>io.observe(e))})();
 })();
 </script>
 <!-- Pocket AI Pet Robot -->
-<div id="pocket-bot" aria-label="Pocket robot pet" title="Hi! I'm Bit 🤖">
+<div id="pocket-bot" aria-label="Pocket robot pet" tabindex="0" role="button">
+  <div class="pb-chat" role="status" aria-live="polite">
+    <div class="pb-chat-text"></div>
+    <div class="pb-chat-steps" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
   <div class="pb-bubble">Beep boop! 👋</div>
   <div class="pb-antenna"><span></span></div>
   <div class="pb-body">
@@ -1428,6 +1432,91 @@ els.forEach(e=>io.observe(e))})();
 @keyframes pb-pulse{50%{opacity:.4}}
 @keyframes pb-wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
 @media (max-width:600px){#pocket-bot{right:14px;bottom:14px;transform-origin:bottom right;scale:.8}}
+
+/* ---- Pocket bot chat bubble: one message at a time ---- */
+#pocket-bot .pb-bubble { display: none; } /* old bubble off */
+
+#pocket-bot .pb-chat {
+  position: absolute; right: 0; bottom: 124px;
+  box-sizing: border-box;
+  padding: 12px 16px 10px;
+  background: #fff; color: #111214;
+  border-radius: 18px 18px 6px 18px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.06);
+  font: 600 14px/1.25 Figtree, system-ui, sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(10px) scale(.8);
+  transform-origin: calc(100% - 42px) calc(100% + 8px);
+  transition: opacity .25s ease, transform .4s cubic-bezier(.34,1.56,.64,1), width .3s ease;
+  pointer-events: none;
+}
+#pocket-bot .pb-chat.show { opacity: 1; transform: none; pointer-events: auto; }
+
+/* tail pointing to the robot's antenna */
+#pocket-bot .pb-chat::after {
+  content: ""; position: absolute; right: 35px; bottom: -6px; z-index: -1;
+  width: 14px; height: 14px; background: inherit;
+  border-radius: 0 0 4px 0; transform: rotate(45deg);
+  box-shadow: 1px 1px 0 rgba(0,0,0,.06);
+}
+
+/* message */
+#pocket-bot .pb-chat-text { min-height: 18px; }
+#pocket-bot .pb-msg { display: inline-block; animation: pb-msg-in .35s ease both; }
+@keyframes pb-msg-in {
+  from { opacity: 0; transform: translateY(6px); filter: blur(3px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+/* typing dots */
+#pocket-bot .pb-typing { display: inline-flex; gap: 4px; padding: 6px 2px; }
+#pocket-bot .pb-typing i {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; opacity: .3;
+  animation: pb-dot 1s infinite;
+}
+#pocket-bot .pb-typing i:nth-child(2) { animation-delay: .15s; }
+#pocket-bot .pb-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes pb-dot {
+  0%, 60%, 100% { opacity: .3; transform: none; }
+  30%           { opacity: 1;  transform: translateY(-3px); }
+}
+
+/* 1 / 2 / 3 progress */
+#pocket-bot .pb-chat-steps { display: flex; gap: 4px; margin-top: 8px; }
+#pocket-bot .pb-chat-steps i {
+  width: 6px; height: 4px; border-radius: 2px;
+  background: rgba(0,0,0,.14);
+  transition: width .3s ease, background .3s ease;
+}
+#pocket-bot .pb-chat-steps i.on { width: 16px; background: #9fd63a; }
+
+/* Hire Sakib button */
+#pocket-bot .pb-chat-cta {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: -2px 0; padding: 8px 14px; border-radius: 999px;
+  background: #c8f169; color: #1c1c1a; text-decoration: none; font-weight: 700;
+}
+#pocket-bot .pb-chat-cta span { transition: transform .2s; }
+#pocket-bot .pb-chat-cta:hover { background: #b6e34f; }
+#pocket-bot .pb-chat-cta:hover span { transform: translateX(3px); }
+
+/* robot mouth moves while "typing" */
+#pocket-bot.speaking .pb-mouth { animation: pb-talk .18s ease-in-out infinite alternate; }
+@keyframes pb-talk { to { transform: scaleY(.3); } }
+
+/* dark mode */
+body.dark #pocket-bot .pb-chat {
+  background: #1d1e22; color: #fff;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08);
+}
+body.dark #pocket-bot .pb-chat-steps i    { background: rgba(255,255,255,.2); }
+body.dark #pocket-bot .pb-chat-steps i.on { background: #c8f169; }
+
+@media (prefers-reduced-motion: reduce) {
+  #pocket-bot .pb-chat, #pocket-bot .pb-msg { transform: none; animation: none; transition: opacity .2s; }
+}
 </style>
 
 <script>
@@ -1457,6 +1546,94 @@ els.forEach(e=>io.observe(e))})();
   bot.addEventListener('mouseenter',beep);
   bot.addEventListener('click',function(){beep();bot.classList.add('talk');setTimeout(function(){bot.classList.remove('talk')},1500)});
   bot.addEventListener('touchstart',beep,{passive:true});
+})();
+</script>
+
+<script>
+/* Pocket bot chat bubble: one message at a time */
+(function () {
+  const bot = document.getElementById('pocket-bot');
+  if (!bot) return;
+  bot.removeAttribute('title');
+
+  const chat  = bot.querySelector('.pb-chat');
+  const text  = bot.querySelector('.pb-chat-text');
+  const steps = bot.querySelectorAll('.pb-chat-steps i');
+
+  const MESSAGES = [
+    "Hello! I'm Muhammad Sakib",
+    "I'm a UI/UX Designer",
+    '<a class="pb-chat-cta" href="#contact">Hire Sakib <span aria-hidden="true">→</span></a>'
+  ];
+  const TYPING = 600;  // typing dots (ms)
+  const HOLD   = 1800; // each message stays (ms)
+
+  let timers = [], current = -1, isOpen = false, pinned = false, hideTimer;
+  const wait = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const stop = () => { timers.forEach(clearTimeout); timers = []; };
+
+  // swap content with a smooth width change
+  function setContent(html) {
+    const from = chat.offsetWidth;
+    chat.style.width = '';
+    text.innerHTML = html;
+    const to = chat.offsetWidth;
+    chat.style.width = from + 'px';
+    void chat.offsetWidth;
+    chat.style.width = to + 'px';
+  }
+
+  function step(i) {
+    current = i;
+    steps.forEach((s, n) => s.classList.toggle('on', n === i));
+    bot.classList.add('speaking');
+    setContent('<span class="pb-typing"><i></i><i></i><i></i></span>');
+    wait(() => {
+      bot.classList.remove('speaking');
+      setContent('<span class="pb-msg">' + MESSAGES[i] + '</span>');
+      if (i < MESSAGES.length - 1) wait(() => step(i + 1), HOLD);
+    }, TYPING);
+  }
+
+  function open() {
+    clearTimeout(hideTimer);
+    if (isOpen) return;
+    isOpen = true;
+    chat.classList.add('show');
+    step(0);
+  }
+
+  function close() {
+    clearTimeout(hideTimer);
+    stop();
+    isOpen = pinned = false;
+    bot.classList.remove('speaking');
+    chat.classList.remove('show');
+  }
+
+  // hover (mouse only)
+  if (matchMedia('(hover: hover)').matches) {
+    bot.addEventListener('mouseenter', open);
+    bot.addEventListener('mouseleave', () => { if (!pinned) hideTimer = setTimeout(close, 400); });
+  }
+
+  // click / tap
+  bot.addEventListener('click', (e) => {
+    if (e.target.closest('.pb-chat-cta')) return close();      // goes to #contact
+    if (e.target.closest('.pb-chat')) {                         // tap bubble = next message
+      if (current < MESSAGES.length - 1) { stop(); step(current + 1); }
+      return;
+    }
+    if (pinned) return close();
+    pinned = true;
+    open();
+  });
+
+  bot.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === bot) { e.preventDefault(); bot.click(); }
+  });
+  document.addEventListener('click', (e) => { if (!bot.contains(e.target)) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 })();
 </script>
 </body>
