@@ -8,7 +8,7 @@
   <link rel="icon" href="/Portfolio/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 :root{
@@ -101,6 +101,29 @@ body.dark .cv-btn:hover{border-color:var(--invert-bg)}
 .sec-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:56px}
 .sec-head h2{margin:0;font:800 clamp(44px,7vw,96px)/.9 var(--display);letter-spacing:-.05em;text-transform:capitalize}
 .sec-head p{margin:0;max-width:420px;justify-self:end;color:var(--muted)}
+
+/* ---------- What Sets Me Apart (showreel that grows on scroll) ---------- */
+.apart{padding-bottom:40px}
+.apart-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;margin:0 auto 32px;max-width:980px}
+.apart-tag{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:600 13px var(--body);letter-spacing:.02em}
+.apart-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(200,241,105,.35)}
+.apart-head h2{margin:0;font:800 clamp(38px,5.6vw,80px)/.95 var(--display);letter-spacing:-.05em}
+.apart-head h2 em{font:400 italic 1.08em/.9 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;padding-right:.04em}
+.apart-head p{margin:0;max-width:56ch;color:var(--muted);font-size:clamp(16px,1.3vw,18px)}
+.apart-stage{--s:.72;--r:48px}
+.apart-reel{margin:0;flex-basis:auto;transform:scale(var(--s));transform-origin:50% 0;border-radius:var(--r);will-change:transform;box-shadow:0 30px 80px -40px rgba(0,0,0,.45)}
+.apart-reel video{border-radius:inherit}
+.apart-play{position:absolute;left:50%;top:50%;width:clamp(96px,10vw,128px);aspect-ratio:1;translate:-50% -50%;border:0;padding:0;border-radius:50%;cursor:pointer;color:#f4f4f1;background:rgba(17,17,16,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .35s,background .3s}
+.apart-play:hover{transform:scale(1.08);background:rgba(17,17,16,.55)}
+.apart-play:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+.apart-ring{position:absolute;inset:0;width:100%;height:100%;animation:apart-spin 12s linear infinite}
+.apart-ring text{font:700 11px var(--body);letter-spacing:.18em;fill:currentColor}
+.apart-tri{width:44%;aspect-ratio:1;border-radius:50%;background:var(--lime);position:relative}
+.apart-tri::after{content:"";position:absolute;left:54%;top:50%;translate:-50% -50%;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent var(--lime-ink)}
+.apart-reel.is-playing .apart-play{opacity:0;pointer-events:none;transform:scale(.6)}
+@keyframes apart-spin{to{transform:rotate(360deg)}}
+@media (max-width:640px){.apart-stage{--s:.9;--r:24px}.apart-head{margin-bottom:36px}.apart-play{width:84px}.apart-ring text{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.apart-stage{--s:1}.apart-ring{animation:none}.apart-play{display:none}}
 
 /* Services: infinite card ticker */
 .marquee{overflow:hidden;margin-inline:calc(50% - 50vw);padding:10px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -737,6 +760,23 @@ body.dark .fit-shirt{filter:drop-shadow(0 0 .6px rgb(255 255 255 / .45)) drop-sh
 
 
 
+<section class="section wrap apart" id="apart" aria-label="What sets me apart">
+  <div class="apart-stage">
+    <div class="showreel apart-reel" id="apartReel">
+      <video id="showreel" src="showreel.mp4" poster="showreel-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Showreel of Muhammad Sakib's UI/UX projects"></video>
+      <span class="sr-label">▶ Showreel 2026</span>
+      <button class="apart-play" type="button" id="apartPlay" aria-label="Watch showreel with sound">
+        <svg class="apart-ring" viewBox="0 0 120 120" aria-hidden="true">
+          <defs><path id="apartCircle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+          <text><textPath href="#apartCircle" textLength="272">WATCH VIDEO · WATCH VIDEO · </textPath></text>
+        </svg>
+        <span class="apart-tri" aria-hidden="true"></span>
+      </button>
+      <button class="sr-sound" type="button" id="showreelSound" aria-pressed="false">Sound on</button>
+    </div>
+  </div>
+</section>
+
 <section class="section wrap" id="work">
   <div class="sec-head">
     <h2>Featured work</h2>
@@ -954,11 +994,6 @@ body.dark .fit-shirt{filter:drop-shadow(0 0 .6px rgb(255 255 255 / .45)) drop-sh
 </main>
 
 <footer class="wrap">
-  <div class="showreel">
-    <video id="showreel" src="showreel.mp4" poster="showreel-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Showreel of Muhammad Sakib's UI/UX projects"></video>
-    <span class="sr-label">▶ Showreel 2026</span>
-    <button class="sr-sound" type="button" id="showreelSound" aria-pressed="false">Sound on</button>
-  </div>
   <span>© 2026 Muhammad Sakib.</span>
   <nav>
     <a href="https://www.behance.net/shakibadnan" target="_blank" rel="noopener">Behance</a>
@@ -1576,6 +1611,41 @@ els.forEach(e=>io.observe(e))})();
   b.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted) v.play(); b.textContent = v.muted ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(!v.muted)); });
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
   if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (v.autoplay) v.play().catch(()=>{}); } else v.pause(); }), { threshold: .25 }).observe(v);
+})();
+</script>
+<script>
+(() => {
+  const stage = document.querySelector('.apart-stage'), reel = document.getElementById('apartReel');
+  const v = document.getElementById('showreel'), play = document.getElementById('apartPlay'), sound = document.getElementById('showreelSound');
+  if (!stage || !reel || !v) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Grow from small to full width as the reel scrolls up to the middle of the screen
+  if (!reduce) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const small = innerWidth <= 640, min = small ? .9 : .72, rMax = small ? 24 : 48, rMin = small ? 18 : 28;
+      const r = stage.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * .75)));
+      const e = 1 - Math.pow(1 - p, 3);
+      stage.style.setProperty('--s', (min + (1 - min) * e).toFixed(4));
+      stage.style.setProperty('--r', (rMax - (rMax - rMin) * e).toFixed(1) + 'px');
+    };
+    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', req, { passive: true });
+    addEventListener('resize', req);
+    update();
+  }
+
+  // "Watch video": restart the reel with sound; the badge comes back when it is muted again
+  const sync = () => reel.classList.toggle('is-playing', !v.muted && !v.paused);
+  play && play.addEventListener('click', () => {
+    v.currentTime = 0;
+    if (v.muted) sound.click(); else v.play();
+    sync();
+  });
+  ['play', 'pause', 'volumechange'].forEach(ev => v.addEventListener(ev, sync));
 })();
 </script>
 <!-- Pocket AI Pet Robot -->
